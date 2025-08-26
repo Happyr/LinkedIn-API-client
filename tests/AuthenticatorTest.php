@@ -57,7 +57,7 @@ class AuthenticatorTest extends MockeryTestCase
             ->shouldReceive('getUrl')->once()->with('www', 'oauth/v2/authorization', $params)->andReturn($expected)
             ->getMock();
 
-        $this->assertEquals($expected, $auth->getLoginUrl($generator));
+        $this->assertSame($expected, $auth->getLoginUrl($generator));
 
         /*
          * Test with a url in the param
@@ -76,7 +76,7 @@ class AuthenticatorTest extends MockeryTestCase
             ->shouldReceive('getUrl')->once()->with('www', 'oauth/v2/authorization', $params)->andReturn($expected)
             ->getMock();
 
-        $this->assertEquals($expected, $auth->getLoginUrl($generator, ['redirect_uri' => $otherUrl, 'scope' => $scope]));
+        $this->assertSame($expected, $auth->getLoginUrl($generator, ['redirect_uri' => $otherUrl, 'scope' => $scope]));
     }
 
     public function testFetchNewAccessToken(): void
@@ -94,7 +94,7 @@ class AuthenticatorTest extends MockeryTestCase
         $auth->shouldReceive('getAccessTokenFromCode')->once()->with($generator, $code)->andReturn('at');
         $auth->shouldReceive('getCode')->once()->andReturn($code);
 
-        $this->assertEquals('at', $auth->fetchNewAccessToken($generator));
+        $this->assertSame('at', $auth->fetchNewAccessToken($generator));
     }
 
     public function testFetchNewAccessTokenFail(): void
@@ -128,7 +128,7 @@ class AuthenticatorTest extends MockeryTestCase
         $auth->shouldReceive('getStorage')->andReturn($storage);
         $auth->shouldReceive('getCode')->once();
 
-        $this->assertEquals('baz', $auth->fetchNewAccessToken($generator));
+        $this->assertSame('baz', $auth->fetchNewAccessToken($generator));
     }
 
     public function testGetAccessTokenFromCodeEmptyString(): void
@@ -183,7 +183,7 @@ class AuthenticatorTest extends MockeryTestCase
         $response = ['access_token' => 'foobar', 'expires_in' => 10];
         $auth     = $this->prepareGetAccessTokenFromCode($code, $response);
         $token    = $method->invoke($auth, $generator, $code);
-        $this->assertEquals('foobar', $token, 'Standard get access token form code');
+        $this->assertSame('foobar', (string) $token, 'Standard get access token form code');
     }
 
     public function testGetAccessTokenFromCodeNoTokenInResponse(): void
@@ -276,7 +276,7 @@ class AuthenticatorTest extends MockeryTestCase
         $_REQUEST['code']  = 'foobar';
         $_REQUEST['state'] = $state;
 
-        $this->assertEquals('foobar', $method->invoke($auth));
+        $this->assertSame('foobar', $method->invoke($auth));
     }
 
     public function testGetCodeInvalidCode(): void
@@ -297,7 +297,7 @@ class AuthenticatorTest extends MockeryTestCase
         $_REQUEST['code']  = 'foobar';
         $_REQUEST['state'] = 'invalid';
 
-        $this->assertEquals('foobar', $method->invoke($auth));
+        $this->assertSame('foobar', $method->invoke($auth));
     }
 
     public function testGetCodeUsedCode(): void
@@ -315,7 +315,7 @@ class AuthenticatorTest extends MockeryTestCase
 
         $_REQUEST['code'] = 'foobar';
 
-        $this->assertEquals(null, $method->invoke($auth));
+        $this->assertSame(null, $method->invoke($auth));
     }
 
     public function testStorageAccessors(): void
@@ -330,7 +330,7 @@ class AuthenticatorTest extends MockeryTestCase
 
         $object = Mockery::mock(DataStorageInterface::class);
         $auth->setStorage($object);
-        $this->assertEquals($object, $method->invoke($auth));
+        $this->assertSame($object, $method->invoke($auth));
     }
 
     /**

@@ -17,7 +17,7 @@ class LoginErrorTest extends TestCase
     {
         $error = new LoginError('foo', 'bar');
 
-        $this->assertEquals('foo', $error->getName());
-        $this->assertEquals('bar', $error->getDescription());
+        $this->assertSame('foo', $error->getName());
+        $this->assertSame('bar', $error->getDescription());
     }
 }

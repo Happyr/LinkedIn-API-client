@@ -33,7 +33,7 @@ class SessionStorageTest extends MockeryTestCase
     public function testSet(): void
     {
         $this->storage->set('code', 'foobar');
-        $this->assertEquals($_SESSION[$this->prefix . 'code'], 'foobar');
+        $this->assertSame($_SESSION[$this->prefix . 'code'], 'foobar');
     }
 
     public function testSetFail(): void
@@ -51,7 +51,7 @@ class SessionStorageTest extends MockeryTestCase
         $expected                         = 'foobar';
         $_SESSION[$this->prefix . 'code'] = $expected;
         $result                           = $this->storage->get('code');
-        $this->assertEquals($expected, $result);
+        $this->assertSame($expected, $result);
     }
 
     public function testClear(): void

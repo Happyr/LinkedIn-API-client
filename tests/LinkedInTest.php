@@ -26,6 +26,7 @@ use ReflectionMethod;
 #[UsesClass(GlobalVariableGetter::class)]
 #[UsesClass(ResponseConverter::class)]
 #[UsesClass(LoginError::class)]
+#[UsesClass(RequestManager::class)]
 class LinkedInTest extends MockeryTestCase
 {
     public const APP_ID     = '123456789';
@@ -70,7 +71,7 @@ class LinkedInTest extends MockeryTestCase
         $linkedIn->shouldReceive('getRequestManager')->once()->andReturn($requestManager);
 
         $result = $linkedIn->api($method, $resource, ['query' => $urlParams, 'json' => $postParams]);
-        $this->assertEquals($expected, $result);
+        $this->assertSame($expected, $result);
     }
 
     public function testIsAuthenticated(): void
@@ -105,8 +106,8 @@ class LinkedInTest extends MockeryTestCase
         $linkedIn->shouldReceive('getAuthenticator')->once()->andReturn($auth);
 
         // Make sure we go to the authenticator only once
-        $this->assertEquals($token, $linkedIn->getAccessToken());
-        $this->assertEquals($token, $linkedIn->getAccessToken());
+        $this->assertSame($token, (string) $linkedIn->getAccessToken());
+        $this->assertSame($token, (string) $linkedIn->getAccessToken());
     }
 
     public function testGeneratorAccessors(): void
@@ -120,7 +121,7 @@ class LinkedInTest extends MockeryTestCase
 
         $object = Mockery::mock(UrlGenerator::class);
         $linkedIn->setUrlGenerator($object);
-        $this->assertEquals($object, $get->invoke($linkedIn));
+        $this->assertSame($object, $get->invoke($linkedIn));
     }
 
     public function testHasError(): void
@@ -145,8 +146,8 @@ class LinkedInTest extends MockeryTestCase
         $_GET['error']             = 'foo';
         $_GET['error_description'] = 'bar';
 
-        $this->assertEquals('foo', $linkedIn->getError()->getName());
-        $this->assertEquals('bar', $linkedIn->getError()->getDescription());
+        $this->assertSame('foo', $linkedIn->getError()->getName());
+        $this->assertSame('bar', $linkedIn->getError()->getDescription());
     }
 
     public function testGetErrorWithMissingDescription(): void
@@ -157,7 +158,7 @@ class LinkedInTest extends MockeryTestCase
 
         $_GET['error'] = 'foo';
 
-        $this->assertEquals('foo', $linkedIn->getError()->getName());
+        $this->assertSame('foo', $linkedIn->getError()->getName());
         $this->assertNull($linkedIn->getError()->getDescription());
     }
 

@@ -49,7 +49,7 @@ class IlluminateSessionStorageTest extends MockeryTestCase
         $expected = 'foobar';
         Session::shouldReceive('get')->once()->with($this->prefix . 'code')->andReturn($expected);
         $result = $this->storage->get('code');
-        $this->assertEquals($expected, $result);
+        $this->assertSame($expected, $result);
 
         Session::shouldReceive('get')->once()->with($this->prefix . 'state')->andReturn(null);
         $result = $this->storage->get('state');

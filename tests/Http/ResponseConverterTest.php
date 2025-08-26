@@ -27,7 +27,7 @@ class ResponseConverterTest extends TestCase
 
         $result = ResponseConverter::convert($response, 'string');
         $this->assertTrue(is_string($result));
-        $this->assertEquals($body, $result);
+        $this->assertSame($body, $result);
 
         $result = ResponseConverter::convert($response, 'array');
         $this->assertTrue(is_array($result));

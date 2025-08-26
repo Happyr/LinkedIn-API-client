@@ -15,17 +15,17 @@ class AccessTokenTest extends TestCase
     public function testToString(): void
     {
         $token = new AccessToken;
-        $this->assertEquals('', $token);
+        $this->assertSame('', (string) $token);
 
         $token->setToken('foobar');
-        $this->assertEquals('foobar', $token);
+        $this->assertSame('foobar', (string) $token);
     }
 
     public function testConstructor(): void
     {
         $token = new AccessToken('foobar', 10);
         $this->assertInstanceOf('\DateTime', $token->getExpiresAt());
-        $this->assertEquals('foobar', $token->getToken());
+        $this->assertSame('foobar', $token->getToken());
 
         $token = new AccessToken;
         $this->assertNull($token->getExpiresAt());

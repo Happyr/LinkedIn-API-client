@@ -30,41 +30,41 @@ class UrlGeneratorTest extends TestCase
 
         $test     = 'foo=bar&code=foobar&baz=foo';
         $expected = '?foo=bar&baz=foo';
-        $this->assertEquals($expected, $gen->dropLinkedInParams($test));
+        $this->assertSame($expected, $gen->dropLinkedInParams($test));
 
         $test     = 'code=foobar&baz=foo';
         $expected = '?baz=foo';
-        $this->assertEquals($expected, $gen->dropLinkedInParams($test));
+        $this->assertSame($expected, $gen->dropLinkedInParams($test));
 
         $test     = 'foo=bar&code=foobar';
         $expected = '?foo=bar';
-        $this->assertEquals($expected, $gen->dropLinkedInParams($test));
+        $this->assertSame($expected, $gen->dropLinkedInParams($test));
 
         $test     = 'code=foobar';
         $expected = '';
-        $this->assertEquals($expected, $gen->dropLinkedInParams($test));
+        $this->assertSame($expected, $gen->dropLinkedInParams($test));
 
         $test     = '';
         $expected = '';
-        $this->assertEquals($expected, $gen->dropLinkedInParams($test));
+        $this->assertSame($expected, $gen->dropLinkedInParams($test));
 
         /* ----------------- */
 
         $test     = 'foo=bar&code=';
         $expected = '?foo=bar';
-        $this->assertEquals($expected, $gen->dropLinkedInParams($test));
+        $this->assertSame($expected, $gen->dropLinkedInParams($test));
 
         $test     = 'code=';
         $expected = '';
-        $this->assertEquals($expected, $gen->dropLinkedInParams($test));
+        $this->assertSame($expected, $gen->dropLinkedInParams($test));
 
         $test     = 'foo=bar&code';
         $expected = '?foo=bar';
-        $this->assertEquals($expected, $gen->dropLinkedInParams($test));
+        $this->assertSame($expected, $gen->dropLinkedInParams($test));
 
         $test     = 'code';
         $expected = '';
-        $this->assertEquals($expected, $gen->dropLinkedInParams($test));
+        $this->assertSame($expected, $gen->dropLinkedInParams($test));
     }
 
     public function testGetUrl(): void
@@ -72,21 +72,21 @@ class UrlGeneratorTest extends TestCase
         $gen = new DummyUrlGenerator;
 
         $expected = 'https://api.linkedin.com/?bar=baz';
-        $this->assertEquals($expected, $gen->getUrl('api', '', ['bar' => 'baz']), 'No path');
+        $this->assertSame($expected, $gen->getUrl('api', '', ['bar' => 'baz']), 'No path');
 
         $expected = 'https://api.linkedin.com/foobar';
-        $this->assertEquals($expected, $gen->getUrl('api', 'foobar'), 'Path does not begin with forward slash');
-        $this->assertEquals($expected, $gen->getUrl('api', '/foobar'), 'Path begins with forward slash');
+        $this->assertSame($expected, $gen->getUrl('api', 'foobar'), 'Path does not begin with forward slash');
+        $this->assertSame($expected, $gen->getUrl('api', '/foobar'), 'Path begins with forward slash');
 
         $expected = 'https://api.linkedin.com/foobar?bar=baz';
-        $this->assertEquals($expected, $gen->getUrl('api', 'foobar', ['bar' => 'baz']), 'One parameter');
+        $this->assertSame($expected, $gen->getUrl('api', 'foobar', ['bar' => 'baz']), 'One parameter');
 
         $expected = 'https://api.linkedin.com/foobar?bar=baz&a=b&c=d';
-        $this->assertEquals($expected, $gen->getUrl('api', 'foobar', ['bar' => 'baz', 'a' => 'b', 'c' => 'd']), 'Many parameters');
+        $this->assertSame($expected, $gen->getUrl('api', 'foobar', ['bar' => 'baz', 'a' => 'b', 'c' => 'd']), 'Many parameters');
 
         $expected    = 'https://api.linkedin.com/foobar?bar=baz%20a%20b';
         $notExpected = 'https://api.linkedin.com/foobar?bar=baz+a+b';
-        $this->assertEquals($expected, $gen->getUrl('api', 'foobar', ['bar' => 'baz a b']), 'Use of PHP_QUERY_RFC3986');
+        $this->assertSame($expected, $gen->getUrl('api', 'foobar', ['bar' => 'baz a b']), 'Use of PHP_QUERY_RFC3986');
         $this->assertNotEquals($notExpected, $gen->getUrl('api', 'foobar', ['bar' => 'baz a b']), 'Dont use PHP_QUERY_RFC1738');
     }
 
@@ -95,10 +95,10 @@ class UrlGeneratorTest extends TestCase
         $gen = new UrlGenerator;
 
         $expected = 'https://api.linkedin.com/endpoint?bar=baz&format=json';
-        $this->assertEquals($expected, $gen->getUrl('api', 'endpoint?bar=baz', ['format' => 'json']));
+        $this->assertSame($expected, $gen->getUrl('api', 'endpoint?bar=baz', ['format' => 'json']));
 
         $expected = 'https://api.linkedin.com/endpoint?bar=baz&bar=baz';
-        $this->assertEquals($expected, $gen->getUrl('api', 'endpoint?bar=baz', ['bar' => 'baz']));
+        $this->assertSame($expected, $gen->getUrl('api', 'endpoint?bar=baz', ['bar' => 'baz']));
     }
 
     public function testGetCurrentURL(): void
@@ -114,7 +114,7 @@ class UrlGeneratorTest extends TestCase
 
         // fake the HPHP $_SERVER globals
         $_SERVER['REQUEST_URI'] = '/unit-tests.php?one=one&two=two&three=three';
-        $this->assertEquals(
+        $this->assertSame(
             'http://www.test.com/unit-tests.php?one=one&two=two&three=three',
             $gen->getCurrentUrl(),
             'getCurrentUrl function is changing the current URL',
@@ -124,7 +124,7 @@ class UrlGeneratorTest extends TestCase
         // an = sign was present, and sometimes it was not)
         // first test when equal signs are present
         $_SERVER['REQUEST_URI'] = '/unit-tests.php?one=&two=&three=';
-        $this->assertEquals(
+        $this->assertSame(
             'http://www.test.com/unit-tests.php?one=&two=&three=',
             $gen->getCurrentUrl(),
             'getCurrentUrl function is changing the current URL',
@@ -132,7 +132,7 @@ class UrlGeneratorTest extends TestCase
 
         // now confirm that
         $_SERVER['REQUEST_URI'] = '/unit-tests.php?one&two&three';
-        $this->assertEquals(
+        $this->assertSame(
             'http://www.test.com/unit-tests.php?one&two&three',
             $gen->getCurrentUrl(),
             'getCurrentUrl function is changing the current URL',
@@ -152,7 +152,7 @@ class UrlGeneratorTest extends TestCase
 
         // test port 80
         $_SERVER['REQUEST_URI'] = '/foobar.php';
-        $this->assertEquals(
+        $this->assertSame(
             'http://www.test.com/foobar.php',
             $gen->getCurrentUrl(),
             'port 80 should not be shown',
@@ -172,7 +172,7 @@ class UrlGeneratorTest extends TestCase
 
         // test non default port 8080
         $_SERVER['REQUEST_URI'] = '/foobar.php';
-        $this->assertEquals(
+        $this->assertSame(
             'http://www.test.com:8080/foobar.php',
             $gen->getCurrentUrl(),
             'port 80 should not be shown',
@@ -185,21 +185,21 @@ class UrlGeneratorTest extends TestCase
         $_SERVER['HTTP_HOST']             = $real;
         $_SERVER['HTTP_X_FORWARDED_HOST'] = 'evil.com';
         $gen                              = new DummyUrlGenerator;
-        $this->assertEquals($real, $gen->getHttpHost());
+        $this->assertSame($real, $gen->getHttpHost());
     }
 
     public function testHttpProtocolApache(): void
     {
         $_SERVER['HTTPS'] = 'on';
         $gen              = new DummyUrlGenerator;
-        $this->assertEquals('https', $gen->getHttpProtocol());
+        $this->assertSame('https', $gen->getHttpProtocol());
     }
 
     public function testHttpProtocolNginx(): void
     {
         $_SERVER['SERVER_PORT'] = '443';
         $gen                    = new DummyUrlGenerator;
-        $this->assertEquals('https', $gen->getHttpProtocol());
+        $this->assertSame('https', $gen->getHttpProtocol());
     }
 
     public function testHttpHostForwarded(): void
@@ -209,7 +209,7 @@ class UrlGeneratorTest extends TestCase
         $_SERVER['HTTP_X_FORWARDED_HOST'] = $real;
         $gen                              = new DummyUrlGenerator;
         $gen->setTrustForwarded(true);
-        $this->assertEquals($real, $gen->getHttpHost());
+        $this->assertSame($real, $gen->getHttpHost());
     }
 
     public function testHttpProtocolForwarded(): void
@@ -218,17 +218,17 @@ class UrlGeneratorTest extends TestCase
         $_SERVER['HTTP_X_FORWARDED_PROTO'] = 'http';
         $gen                               = new DummyUrlGenerator;
         $gen->setTrustForwarded(true);
-        $this->assertEquals('http', $gen->getHttpProtocol());
+        $this->assertSame('http', $gen->getHttpProtocol());
     }
 
     public function testHttpProtocolForwardedSecure(): void
     {
         $_SERVER['HTTP_X_FORWARDED_PROTO'] = 'https';
         $gen                               = new DummyUrlGenerator;
-        $this->assertEquals('http', $gen->getHttpProtocol());
+        $this->assertSame('http', $gen->getHttpProtocol());
 
         $gen->setTrustForwarded(true);
-        $this->assertEquals('https', $gen->getHttpProtocol());
+        $this->assertSame('https', $gen->getHttpProtocol());
     }
 }
 
