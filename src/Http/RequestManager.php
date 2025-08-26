@@ -1,12 +1,19 @@
 <?php declare(strict_types=1);
 namespace Elnino\LinkedIn\Http;
 
+use function is_string;
 use Elnino\LinkedIn\Exception\LinkedInTransferException;
-use Http\Client\Exception\TransferException;
-use Http\Client\HttpClient;
-use Http\Discovery\HttpClientDiscovery;
-use Http\Discovery\MessageFactoryDiscovery;
-use Http\Message\MessageFactory;
+use Http\Discovery\Psr17FactoryDiscovery;
+use Http\Discovery\Psr18ClientDiscovery;
+use Psr\Http\Client\ClientExceptionInterface;
+use Psr\Http\Client\ClientInterface;
+use Psr\Http\Message\RequestFactoryInterface;
+use Psr\Http\Message\RequestInterface;
+use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\StreamFactoryInterface;
+use Psr\Http\Message\StreamInterface;
+use Psr\Http\Message\UriInterface;
+use RuntimeException;
 
 /**
  * A class to create HTTP requests and to send them.
@@ -16,70 +23,64 @@ use Http\Message\MessageFactory;
 class RequestManager implements RequestManagerInterface
 {
     /**
-     * @var HttpClient
+     * @var ClientInterface
      */
     private $httpClient;
 
     /**
-     * @var MessageFactory
+     * @var RequestFactoryInterface
      */
-    private $messageFactory;
+    private $requestFactory;
+
+    /**
+     * @var null|StreamFactoryInterface
+     */
+    private $streamFactory;
+
+    public function __construct(?ClientInterface $httpClient = null, ?RequestFactoryInterface $requestFactory = null, ?StreamFactoryInterface $streamFactory = null)
+    {
+        $this->httpClient     = $httpClient ?? Psr18ClientDiscovery::find();
+        $this->requestFactory = $requestFactory ?? Psr17FactoryDiscovery::findRequestFactory();
+        $this->streamFactory  = $streamFactory ?? Psr17FactoryDiscovery::findStreamFactory();
+    }
 
     /**
      * @inheritDoc
      */
-    public function sendRequest($method, $uri, array $headers = [], $body = null, $protocolVersion = '1.1')
+    public function sendRequest($method, $uri, array $headers = [], $body = null): ResponseInterface
     {
-        $request = $this->getMessageFactory()->createRequest($method, $uri, $headers, $body, $protocolVersion);
-
         try {
-            return $this->getHttpClient()->sendRequest($request);
-        } catch (TransferException $e) {
+            return $this->httpClient->sendRequest(
+                $this->createRequest($method, $uri, $headers, $body),
+            );
+        } catch (ClientExceptionInterface $e) {
             throw new LinkedInTransferException('Error while requesting data from LinkedIn.com: ' . $e->getMessage(), $e->getCode(), $e);
         }
     }
 
     /**
-     * @inheritDoc
+     * @param string|UriInterface         $uri
+     * @param mixed[]                     $headers
+     * @param null|StreamInterface|string $body
      */
-    public function setHttpClient(HttpClient $httpClient)
+    private function createRequest(string $method, $uri, array $headers = [], $body = null): RequestInterface
     {
-        $this->httpClient = $httpClient;
+        $request = $this->requestFactory->createRequest($method, $uri);
 
-        return $this;
-    }
-
-    /**
-     * @return RequestManager
-     */
-    public function setMessageFactory(MessageFactory $messageFactory)
-    {
-        $this->messageFactory = $messageFactory;
-
-        return $this;
-    }
-
-    /**
-     * @return HttpClient
-     */
-    protected function getHttpClient()
-    {
-        if ($this->httpClient === null) {
-            $this->httpClient = HttpClientDiscovery::find();
+        foreach ($headers as $key => $value) {
+            $request = $request->withHeader($key, $value);
         }
 
-        return $this->httpClient;
-    }
+        if (null !== $body && '' !== $body) {
+            if (null === $this->streamFactory) {
+                throw new RuntimeException('Cannot create request: A stream factory is required to create a request with a non-empty string body.');
+            }
 
-    /**
-     * @return MessageFactory
-     */
-    private function getMessageFactory()
-    {
-        if ($this->messageFactory === null) {
-            $this->messageFactory = MessageFactoryDiscovery::find();
+            $request = $request->withBody(
+                is_string($body) ? $this->streamFactory->createStream($body) : $body,
+            );
         }
 
-        return $this->messageFactory;
+        return $request;
     }
 }
